@@ -5,8 +5,8 @@ namespace DocuSign\Services\Examples\eSignature;
 use DateTime;
 use DocuSign\eSign\Client\ApiException;
 use DocuSign\eSign\Model\CarbonCopy;
-use DocuSign\eSign\Model\DelayedRoutingApiModel;
-use DocuSign\eSign\Model\EnvelopeDelayRuleApiModel;
+use DocuSign\eSign\Model\DelayedRouting;
+use DocuSign\eSign\Model\EnvelopeDelayRule;
 use DocuSign\eSign\Model\EnvelopeDefinition;
 use DocuSign\eSign\Model\RecipientAdditionalNotification;
 use DocuSign\eSign\Model\RecipientPhoneNumber;
@@ -147,10 +147,10 @@ class DelayedRoutingService
 
         # Add the workflow to delay the second recipient
         $delay = (string)$args['delay'] . ':00:00';
-        $rule = new EnvelopeDelayRuleApiModel([
+        $rule = new EnvelopeDelayRule([
             'delay' => $delay
         ]);
-        $delayed_routing = new DelayedRoutingApiModel([
+        $delayed_routing = new DelayedRouting([
             'rules' => [$rule]
         ]);
         $workflow_step = new WorkflowStep([

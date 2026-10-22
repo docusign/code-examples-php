@@ -6,6 +6,8 @@ use DocuSign\Monitor\Client\ApiClient;
 use DocuSign\Monitor\Client\ApiException;
 use DocuSign\Monitor\Configuration;
 use DocuSign\Controllers\BaseController;
+use DocuSign\eSign\Client\ApiClient as EsignApiClient;
+use DocuSign\eSign\Configuration as EsignConfiguration;
 
 class MonitorApiClientService
 {
@@ -34,7 +36,7 @@ class MonitorApiClientService
         $accessToken = $_SESSION['ds_access_token'];
 
         $config->setAccessToken($accessToken);
-        $config->setHost('https://lens-d.docusign.net');
+        $config->setHost('https://api-d.docusign.com');
         $config->addDefaultHeader('Authorization', 'Bearer ' . $accessToken);
         $config->addDefaultHeader("Content-Type", "application/json");
         $this->apiClient = new ApiClient($config);
@@ -46,6 +48,39 @@ class MonitorApiClientService
     public function getApiClient(): ApiClient
     {
         return $this->apiClient;
+    }
+
+    /**
+     * Retrieve organization id from session or user info.
+     *
+     * @return string|null
+     */
+    public function getOrganizationId(): ?string
+    {
+        if (!empty($_SESSION['ds_organization_id'])) {
+            return $_SESSION['ds_organization_id'];
+        }
+
+        $accessToken = $_SESSION['ds_access_token'] ?? null;
+        if (!$accessToken) {
+            return null;
+        }
+
+        try {
+            $eSignClient = new EsignApiClient(new EsignConfiguration());
+            $userInfo = $eSignClient->getUserInfo($accessToken);
+            $accounts = $userInfo[0]->getAccounts();
+            $organization = $accounts[0]->getOrganization();
+            $organizationId = $organization ? $organization->getOrganizationId() : null;
+
+            if (!empty($organizationId)) {
+                $_SESSION['ds_organization_id'] = $organizationId;
+            }
+
+            return $organizationId;
+        } catch (\Throwable $th) {
+            return null;
+        }
     }
 
     /**

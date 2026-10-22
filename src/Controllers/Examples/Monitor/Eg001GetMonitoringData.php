@@ -39,12 +39,10 @@ class Eg001GetMonitoringData extends MonitorBaseController
             // Call the worker method
             $monitoringData = GetMonitoringDataService::getMonitoringData($this->clientService);
 
-            if ($monitoringData) {
-                $this->clientService->showDoneTemplateFromManifest(
-                    $this->codeExampleText,
-                    json_encode(json_encode($monitoringData))
-                );
-            }
+            $this->clientService->showDoneTemplateFromManifest(
+                $this->codeExampleText,
+                json_encode(json_encode($monitoringData))
+            );
         }
     }
 

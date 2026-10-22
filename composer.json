@@ -13,18 +13,22 @@
     "test": "./vendor/bin/phpunit tests"
   },
   "config": {
-    "process-timeout": 0
+    "process-timeout": 0,
+    "audit": {
+      "ignore": ["PKSA-y2cr-5h3j-g3ys"]
+    }
   },
   "description": "DocuSign PHP launcher",
   "require": {
-    "docusign/admin-client": "^2.0.0",
-    "docusign/click-client": "^1.4.1",
-    "docusign/esign-client": "^8.4.0",
-    "docusign/rooms-client": "^2.1.1",
-    "docusign/monitor-client": "^1.2.1",
-    "docusign/webforms-client": "^2.1.0",
+    "docusign/admin-client": "^2.1.0",
+    "docusign/click-client": "^1.4.2",
+    "docusign/esign-client": "^8.8.0",
+    "docusign/rooms-client": "^2.1.2",
+    "docusign/monitor-client": "^2.0.0",
+    "docusign/webforms-client": "^2.1.1",
     "twig/twig": "^3.21.1",
     "league/oauth2-client": "^2.7.0",
+    "php": ">=8.3.36",
     "ext-json": "*",
     "guzzlehttp/guzzle": "7.9.3",
     "firebase/php-jwt": "6.11.1",

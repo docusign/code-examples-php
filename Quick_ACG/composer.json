@@ -6,9 +6,10 @@
     }
   },
   "require": {
-    "docusign/esign-client": "^8.4.0",
+    "docusign/esign-client": "^8.8.0",
     "twig/twig": "^3.21.1",
     "league/oauth2-client": "^2.7.0",
+    "php": ">=8.3.36",
     "ext-json": "*",
     "guzzlehttp/guzzle": "7.9.3",
     "mashape/unirest-php": "3.0.4"

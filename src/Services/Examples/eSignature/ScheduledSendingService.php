@@ -4,12 +4,9 @@ namespace DocuSign\Services\Examples\eSignature;
 
 use DateTime;
 use DocuSign\eSign\Client\ApiException;
-use DocuSign\eSign\Model\CarbonCopy;
-use DocuSign\eSign\Model\DelayedRoutingApiModel;
-use DocuSign\eSign\Model\EnvelopeDelayRuleApiModel;
+use DocuSign\eSign\Model\DelayedRouting;
+use DocuSign\eSign\Model\EnvelopeDelayRule;
 use DocuSign\eSign\Model\EnvelopeDefinition;
-use DocuSign\eSign\Model\RecipientAdditionalNotification;
-use DocuSign\eSign\Model\RecipientPhoneNumber;
 use DocuSign\eSign\Model\Recipients;
 use DocuSign\eSign\Model\Workflow;
 use DocuSign\eSign\Model\Signer;
@@ -132,10 +129,10 @@ class ScheduledSendingService
         $envelope_definition->setRecipients($recipients);
 
         # Add the workflow to schedule the envelope with a delay
-        $rule = new EnvelopeDelayRuleApiModel([
+        $rule = new EnvelopeDelayRule([
             'resume_date' => $args['resumeDate']
         ]);
-        $scheduled_sending = new DelayedRoutingApiModel([
+        $scheduled_sending = new DelayedRouting([
             'rules' => [$rule]
         ]);
         $workflow = new Workflow([

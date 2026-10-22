@@ -137,6 +137,7 @@ class CodeGrantService
                 $_SESSION['ds_account_id'] = $account_info["account_id"];
                 $_SESSION['ds_account_name'] = $account_info["account_name"];
                 $_SESSION['ds_base_path'] = $account_info["base_uri"] . $base_uri_suffix;
+                $_SESSION['ds_organization_id'] = $account_info["organization"]["organization_id"] ?? null;
             } catch (IdentityProviderException $e) {
                 // Failed to get the access token or user details.
                 $_SESSION['pkce_failed'] = true;

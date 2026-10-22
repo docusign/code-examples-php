@@ -105,7 +105,7 @@ For a list of code examples that use the Web Forms API, see the [How-to guides o
    where {base_url} is the URL for the web app.
 
 
-1. [PHP](https://www.php.net/downloads.php) 8.0.0 or later.
+1. [PHP](https://www.php.net/downloads.php) 8.3.36 or later.
 
 1. [Composer](https://getcomposer.org/download/) set up in your PATH environment variable so you can invoke it from any folder.
 

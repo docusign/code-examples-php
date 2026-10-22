@@ -73,7 +73,7 @@ class BulkExportUserDataService
                     sleep(15);
                     $organizationExportResponse = $bulkExportsApi->getUserListExportWithHttpInfo(
                         $organizationId,
-                        $bulkList["id"]
+                        $bulkList[0]["id"]
                     );
                     $remaining = $organizationExportResponse[2]['X-RateLimit-Remaining'] ?? null;
                     $reset = $organizationExportResponse[2]['X-RateLimit-Reset'] ?? null;
@@ -87,7 +87,7 @@ class BulkExportUserDataService
             }
 
             #ds-snippet-start:Admin3Step5
-            $csvUri = $organizationExportResponse[0]->getResults()[0]->getUrl();
+            $csvUri = $organizationExportResponse[0]['metadata_url'];
 
             $client = new Client();
             $client->request(
@@ -104,8 +104,8 @@ class BulkExportUserDataService
             );
             #ds-snippet-end:Admin3Step5
 
-            if ($organizationExportResponse[0]->getResults() !== null) {
-                $_SESSION['export_id'] = strval($organizationExportResponse[0]->getResults()[0]->getId());
+            if ($organizationExportResponse[0] !== null) {
+                $_SESSION['export_id'] = strval($organizationExportResponse[0]["id"]);
             }
             $organizationExportResponse = $bulkExportsApi->getUserListExportsWithHttpInfo($organizationId);
 

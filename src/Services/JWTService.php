@@ -138,6 +138,9 @@ class JWTService
                 $_SESSION['ds_account_id'] = $account_info[0]->getAccountId();
                 $_SESSION['ds_account_name'] = $account_info[0]->getAccountName();
                 $_SESSION['ds_base_path'] = $account_info[0]->getBaseUri() . $base_uri_suffix;
+
+                $organization = $account_info[0]->getOrganization();
+                $_SESSION['ds_organization_id'] = $organization ? $organization->getOrganizationId() : null;
             } catch (IdentityProviderException $e) {
                 // Failed to get the access token or user details.
                 exit($e->getMessage());

@@ -3,8 +3,8 @@
 namespace DocuSign\Services\Examples\Monitor;
 
 use DateTime;
-use DocuSign\Monitor\Api\DataSetApi;
-use DocuSign\Monitor\Api\DataSetApi\GetStreamOptions;
+use DocuSign\Monitor\Api\DocuMonitorApi;
+use DocuSign\Monitor\Api\DocuMonitorApi\StreamOptions;
 use DocuSign\Monitor\Client\ApiException;
 use DocuSign\Services\MonitorApiClientService;
 
@@ -19,16 +19,17 @@ class GetMonitoringDataService
     {
         // Create an ApiClient and construct API headers
         $apiClient = $clientService->getApiClient();
+        $organizationId = $clientService->getOrganizationId();
 
         #ds-snippet-start:Monitor1Step3
         try {
             // Get monitoring data
-            $datasetApi = new DataSetApi($apiClient);
+            $datasetApi = new DocuMonitorApi($apiClient);
             $cursorDate = new \DateTime();
             $cursorDate->modify('-1 year');
             $cursor = $cursorDate->format('Y-m-d') . "T00:00:00Z";
             $complete = false;
-            $options = new GetStreamOptions();
+            $options = new StreamOptions();
             $options->setLimit(2000);
             $monitoringLogs = array();
 
@@ -38,10 +39,14 @@ class GetMonitoringDataService
             // the monitoring records
             do {
                 $options->setCursor($cursor);
-                $cursoredResult = $datasetApi->getStreamWithHttpInfo('monitor', '2.0', $options);
+                $cursoredResult = $datasetApi->streamWithHttpInfo($organizationId, $options);
 
-                $remaining = $cursoredResult[2]['X-RateLimit-Remaining'] ?? null;
-                $reset = $cursoredResult[2]['X-RateLimit-Reset'] ?? null;
+                $remaining = $cursoredResult[2]['X-RateLimit-Remaining'][0]
+                    ?? $cursoredResult[2]['x-ratelimit-remaining'][0]
+                    ?? null;
+                $reset = $cursoredResult[2]['X-RateLimit-Reset'][0]
+                    ?? $cursoredResult[2]['x-ratelimit-reset'][0]
+                    ?? null;
 
                 if ($remaining !== null && $reset !== null) {
                     $resetInstant = (new DateTime())->setTimestamp((int)$reset);
@@ -49,8 +54,7 @@ class GetMonitoringDataService
                     error_log("Next Reset: " . $resetInstant->format(\DateTime::ATOM));
                 }
 
-                $key = "end_cursor";
-                $endCursor = $cursoredResult[0]->$key;
+                $endCursor = $cursoredResult[0]->getEndCursor();
 
                 // If the endCursor from the response is the same as the one that you already have,
                 // it means that you have reached the
@@ -59,7 +63,14 @@ class GetMonitoringDataService
                     $complete = true;
                 } else {
                     $cursor = $endCursor;
-                    array_push($monitoringLogs, json_decode($cursoredResult[0]));
+                    $resultData = $cursoredResult[0]->getResultData();
+                    $resultCount = is_array($resultData) ? count($resultData) : 0;
+                    if (!empty($resultData)) {
+                        foreach ($resultData as $resultRow) {
+                            $rowArray = \DocuSign\Monitor\ObjectSerializer::sanitizeForSerialization($resultRow);
+                            $monitoringLogs[] = $rowArray;
+                        }
+                    }
                 }
             } while (!$complete);
         } catch (ApiException $e) {
@@ -68,9 +79,6 @@ class GetMonitoringDataService
         }
         #ds-snippet-end:Monitor1Step3
 
-        // Cleaning the data from wrong symbols
-        $monitoringLogs = json_encode($monitoringLogs);
-        $monitoringLogs = str_replace("'", "", $monitoringLogs);
-        return json_decode($monitoringLogs, true);
+        return $monitoringLogs;
     }
 }

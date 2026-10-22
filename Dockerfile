@@ -3,7 +3,7 @@ FROM composer:2 as composer_stage
 RUN rm -rf /var/www && mkdir -p /var/www/html
 WORKDIR /var/www/html
 
-FROM php:8.2-fpm-alpine
+FROM php:8.3.36-fpm-alpine
 
 # Install dev dependencies
 RUN apk add --no-cache --virtual .build-deps \
